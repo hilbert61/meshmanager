@@ -46,9 +46,15 @@ extend-exclude = ["docs/_build"]
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "D", "UP", "B", "NPY"]
 
+# D105: magic methods need no docstring; D401: accessors are documented
+# by what they return ("Number of faces."), as in the NumPy codebase.
+ignore = ["D105", "D401"]
+
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D"]
 "docs/*" = ["D"]
+# method and argument names follow MeshManager 2.0 (coords_V, iV, iR, iF)
+"src/meshmanager/mesh2d.py" = ["N802", "N803"]

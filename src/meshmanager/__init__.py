@@ -3,6 +3,23 @@
 The package is in early development; see the README for its status.
 """
 
-__version__ = "0.0.1"
+from .build2d import MeshError, build_mesh2d, build_mesh2d_full
+from .check import assert_valid, check_mesh2d, euler_characteristic
+from .constants import UNSET
+from .csr import CSR
+from .mesh2d import Mesh2D
 
-__all__ = ["__version__"]
+__version__ = "0.0.2"
+
+__all__ = [
+    "CSR",
+    "UNSET",
+    "Mesh2D",
+    "MeshError",
+    "__version__",
+    "assert_valid",
+    "build_mesh2d",
+    "build_mesh2d_full",
+    "check_mesh2d",
+    "euler_characteristic",
+]
