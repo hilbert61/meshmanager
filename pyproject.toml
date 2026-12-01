@@ -56,5 +56,6 @@ convention = "numpy"
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D"]
 "docs/*" = ["D"]
-# method and argument names follow MeshManager 2.0 (coords_V, iV, iR, iF)
+# method and argument names follow MeshManager 2.0 (coords_V, iV, fV, ...)
 "src/meshmanager/mesh2d.py" = ["N802", "N803"]
+"src/meshmanager/build2d.py" = ["N803"]

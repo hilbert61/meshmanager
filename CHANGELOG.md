@@ -3,6 +3,38 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.3] - 2026-12-01
+
+Alignment with MeshManager 2.0 (class `mesh_2Dv` and `mesh2Dv_builder`).
+
+### Changed
+- `UNSET` is now -9999999; `flag_INTERNAL = 0` and `flag_BOUNDARY = -1`
+  added.
+- `build_mesh2d` numbers the faces in lexicographic order of their
+  sorted vertex pairs; on interior faces the left region is the one of
+  smaller index.
+- Region-vertex lists are derived from the region-face lists and the
+  face orientation.
+- Accessor names follow `mesh_2Dv`: `is_boundary_*`, `is_internal_*`,
+  `n_bvertex`, `n_bface`, `n_bregion`, `get_bnd_*(i)`; `get_face_regn`
+  returns one or two regions.
+
+### Added
+- `build_mesh2d_from_faces` (region-face lists by chaining, starting
+  from the face of smallest index; faces with the larger region on the
+  left are reversed).
+- `get_regn_regn`, `get_face_face`, `get_vrtx_vrtx`, `vrtx_vrtx`,
+  `n_vrtx_vrtx`, `n_face_vrtx`, `n_face_regn`, `ok_vrtx_face`,
+  `get_local_regn_face`, boundary region list, mesh name.
+- External flags `fV`, `fF`, `fR` (writable), with `set_*`, `get_*`,
+  `reset_internal_flags` and `set_position_flags`.
+- `build_mesh2d_full` rejects interior faces with the larger region on
+  the left.
+- `check_mesh2d` verifies the synchronization of the lists.
+- Tests: synchronized lists on every test mesh, agreement of the three
+  builders, reproduction of the face numbering of the `.mesh` layout,
+  flags.
+
 ## [0.0.2] - 2026-11-29
 
 ### Added
