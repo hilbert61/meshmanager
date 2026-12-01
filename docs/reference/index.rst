@@ -9,5 +9,6 @@ This part is the manual for users and developers.
    mesh2d
    files
    generators
+   dual
 
 .. automodule:: meshmanager

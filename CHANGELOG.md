@@ -3,6 +3,16 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.11] - 2026-12-01
+
+Dual meshes.
+
+### Added
+- `meshmanager.dual.dual_mesh` with the variants `plain`,
+  `boundary_quads` and `no_boundary_hanging`, and cell centres at the
+  centroids or, for triangulations, at the circumcentres.
+- `meshmanager.dual.clean_up_boundary_nodes`.
+
 ## [0.0.10] - 2026-12-01
 
 Voronoi meshes.
