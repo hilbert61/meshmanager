@@ -3,6 +3,22 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.6] - 2026-12-01
+
+Reader and writer of the General format (`.node` / `.ele`).
+
+### Added
+- Module `meshmanager.io.general`: `read_mesh_general` (offset from
+  the first vertex id unless given) and `write_mesh_general` (fixed or
+  free size, markers only if some flag is set).
+- Vertex and region markers are read into and written from the flags
+  `fV` and `fR`.
+- Reference mesh `mesh1_0` (`.node`, `.ele`) in `tests/data`.
+
+### Notes
+- An id is required on every line, also without markers (the C++
+  reader omits it in two cases).
+
 ## [0.0.5] - 2026-12-01
 
 Reader and writer of the Durham `.mesh` format.

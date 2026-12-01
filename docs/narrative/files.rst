@@ -52,3 +52,45 @@ coordinate exactly when the file is read back. Files whose names end
 in ``.gz`` are compressed and decompressed transparently. The format
 does not store the external flags, which are therefore unset after
 reading.
+
+The General format
+------------------
+
+The General format generalizes the output of the TRIANGLE mesh
+generator from triangles to polygons. A mesh is stored in two files
+that share a base name. The first file, with extension ``.node``,
+lists the vertices, and the second, with extension ``.ele``, lists the
+regions by their vertices in counterclockwise order. Each file starts
+with a header that gives the number of items and describes the
+content of the lines that follow. In the ``.node`` file, every line
+contains the vertex identifier, the two coordinates, an optional set
+of attributes and an optional integer marker. In the ``.ele`` file,
+every line contains the region identifier, the vertices of the region
+and an optional marker. When all regions have the same number of
+vertices, the header declares this number and the lines contain only
+the vertices. Otherwise, the header declares the number zero, and
+every line gives the number of vertices of its region before listing
+them.
+
+The format carries no face information, so the mesh is always built
+from the region-vertex lists, and the faces are numbered by the
+builder. The format does carry markers, which are the natural place
+for the external flags introduced in the previous chapter: the marker
+of a vertex becomes its flag, and so does the marker of a region,
+which can, for instance, identify the subdomain to which the region
+belongs. The writer stores the markers only when at least one flag has
+been assigned, so that a mesh without flags produces the plain files.
+
+As in TRIANGLE, the identifiers must be consecutive, and the first
+vertex identifier fixes the offset of both files, unless the offset is
+given explicitly. Two conventions of the original C++ reader have not
+been retained. That reader expects no identifier in the vertex lines
+of files without markers and no identifier in the region lines of
+files without markers and with regions of different sizes. The
+reference files of the companion code contain the identifier in every
+line, and keeping it is also the only way to avoid an ambiguity,
+since a line of the second kind could otherwise be read either as a
+region with an identifier or as a larger region without one.
+Therefore, the Python reader expects the identifier in every line.
+The reference mesh ``mesh1_0``, the coarsest triangulation of the
+first mesh family of the FVCA5 benchmark, is part of the test suite.
