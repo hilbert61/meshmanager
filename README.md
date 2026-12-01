@@ -12,11 +12,12 @@ It is the mesh layer of [`vemkit`](https://github.com/hilbert61/vemkit),
 the companion code of the book *The Virtual Element Method*
 by G. Manzini (in preparation).
 
-**Status:** early development (version 0.0.7). The two-dimensional
-mesh data structure, its builders, its geometry and the `.mesh`,
-General (`.node`/`.ele`) and FVCA5 `typ1` file formats are in place, aligned with MeshManager 2.0; further formats and
-generators follow. The
-development plan proceeds one step at a time.
+**Status:** early development (version 0.0.8). The two-dimensional
+mesh data structure, its builders, its geometry, the `.mesh`, General
+(`.node`/`.ele`) and FVCA5 `typ1` file formats, and the quadrilateral
+and triangular generators are in place, aligned with MeshManager 2.0;
+further generators follow. The development plan proceeds one step at
+a time.
 
 ## Installation
 

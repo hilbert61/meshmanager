@@ -3,6 +3,21 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.8] - 2026-12-01
+
+Mesh generators, first part (port of `mesh2D_builtin.hh`).
+
+### Added
+- Package `meshmanager.generators`: coordinate maps 0-6 and 8
+  (`map_grid`), `quad_mesh`, `mquad_mesh`, `bilinear_quad_mesh`,
+  `tria_mesh` (three topologies), `regular_polygon_mesh`, and the
+  dispatcher `builtin_mesh` driven by the MeshManager 2.0 mesh flags.
+- Vertex numbering, region order and mesh names as in the C++ code.
+
+### Notes
+- Maps 7 and 9 are not ported; map 3 uses the affine form everywhere;
+  the random map uses a seeded NumPy generator.
+
 ## [0.0.7] - 2026-12-01
 
 Reader and writer of the FVCA5 `typ1` format.
