@@ -13,8 +13,11 @@ Dispatcher
 
 - ``10c``: ``quad_mesh(nx, ny, cmap=c)``.
 - ``2tc``: ``tria_mesh(nx, ny, topology=t, cmap=c)``.
-- ``3xx``, ``5xx``, ``6xx``, ``8xx``: ``NotImplementedError`` (next
-  step). Any other flag: ``ValueError``.
+- ``30c``: ``lshape_cells_mesh(nx, ny, cmap=c)``.
+- ``5xx``: ``rotated_tria_mesh(nx, ny)``.
+- ``60c``: ``double_quad_mesh(nx, cmap=c)``.
+- ``8vo``: ``nonconvex_octo_mesh(nx, ny, variant=v, omap=o)``.
+- Any other flag: ``ValueError``.
 
 Coordinate maps
 ---------------
@@ -68,6 +71,59 @@ Counts (``N = nx*ny``, ``Fq = nx(ny+1) + ny(nx+1)``):
 - tria 0/1: ``F = Fq + N``, ``R = 2N``; tria 2: ``V += N``,
   ``F = Fq + 4N``, ``R = 4N``.
 
+Special cells
+-------------
+
+- ``lshape_cells_mesh(nx, ny=None, cmap=0, wx=0., wy=0., seed=2)``:
+  ``nx x ny`` blocks, 2 L-shaped 7-vertex cells per block, vertices on
+  a ``3nx x 2ny`` mapped grid; ``V = 5 nx ny + 3 nx + ny + 1``,
+  ``R = 2 nx ny``; name ``LShape-<cmap>-<nx>x<ny>``.
+- ``rotated_tria_mesh(nd, ny=None)``: ``nd`` strips with a middle row
+  of vertices; ``V = (nd+1)^2 + nd(nd+2)``, ``R = nd(4nd+2)``;
+  ``ny`` only in the name ``Rotated-Mesh-500-<nd>x<ny>``.
+- ``double_quad_mesh(nx, cmap=0, wx=0., wy=0., seed=2)``: lower half
+  ``2nx x nx`` cells (map on a ``2nx`` grid), upper half
+  ``4nx x 2nx`` cells (map on a ``4nx`` grid, shifted up by 1/2, top
+  row straight); ``2nx`` pentagons on ``y = 1/2``;
+  ``V = (2nx+1)(5nx+1)``, ``R = 10 nx^2``; name
+  ``DoubleQuad-<600+cmap>-<nx>x<nx>``.
+- ``nonconvex_octo_mesh(nx, ny=None, variant=0, omap=0, wx=0., wy=0.,
+  seed=2)``: octagons (corners + side midpoints); interior midpoints
+  moved by the octagon map with ``a = wx/2``, ``b = wy/2`` (0 none;
+  1 shift ``(+-a dx/2, +-b dy/2)``; 2 random ``(a U(-dx/2, dx/2),
+  b U(-dy/2, dy/2))``; 3 shift across the side only);
+  sign flipped before each row of midpoints (variant 0 never, 1 x
+  sign, 2 y sign); interior corners moved by coordinate map ``omap``;
+  name ``Non-Convex Octo-<800+10*variant+omap>-<nx>x<ny>``.
+- ``nonconvex_nonrandom_octo_mesh(...)``: same, corners fixed, octagon
+  map with ``wx``, ``wy``.
+- ``hole_quad_mesh(nx, ny=None, cmap=0, wx=0., wy=0., seed=2,
+  hole=None)``: hole = central ``2x2`` cells (default, C++) or central
+  square of side ``hole`` (must be whole cells); vertices numbered
+  with ``i`` outer; ``fV``: 1 outer boundary, 2 hole boundary, 0
+  otherwise; ``V - F + R = 0``; name ``Hole-Quad-<100+cmap>-...``.
+- ``two_skewed_quads_mesh(nx, ny=None, wx=0.5, wy=0.25, nlev=0,
+  mesh_flag=0)``: unit square + square translated by
+  ``(1+wx, -wy)``, joined by ``2^nlev x ny`` skewed cells; area
+  ``2 + wx``; name ``Two Skewed Quads-<100+mesh_flag>-<nx>x<ny>
+  [<wx>,<wy>]``.
+
+Composite domains
+-----------------
+
+- ``lshaped_domain_mesh(base, cmap=0, wx=0., wy=0., nx=None, ny=None,
+  seed=2)``: base (unit square) + mirror across ``x = 0`` + point
+  reflection through the origin; cells per base cell in this order;
+  flags copied; remap with ``map_points`` of all vertices except those
+  on ``|x| = 1``, ``|y| = 1``, ``y = 0`` with ``x >= 0``, ``x = 0``;
+  name ``L-Shaped-domain-<base>``.
+- ``four_quads_domain_mesh(...)``: base + left + bottom + origin
+  copies; fixed lines: boundary and both axes; name
+  ``FourQuads-domain-<base>``.
+- ``map_points(x, y, cmap, wx, wy, nx=None, ny=None, rng=None)``:
+  point-wise maps 0, 1, 2, 3, 5, 6, 8 (no Kershaw); the random map
+  needs ``nx``, ``ny``, ``rng``.
+
 Differences from MeshManager 2.0
 --------------------------------
 
@@ -76,7 +132,16 @@ Differences from MeshManager 2.0
   double-argument version returns ``wy t + s`` for the second
   component).
 - The random map uses a seeded NumPy generator (C++: ``random()``
-  after ``srandom(2)``): same statistics, different vertices.
+  after ``srandom(2)`` or ``srandom(10)``): same statistics, different
+  vertices.
+- ``hole_quad_mesh``: option ``hole`` (fixed size) added.
+- ``two_skewed_quads_mesh``: cells counterclockwise and correct for
+  ``nx != ny`` (C++: clockwise cells, two vertex numberings that agree
+  only for ``nx = ny``, extra unused vertices for ``nlev > 0``).
+- ``lshape_cells_mesh`` name uses the map number (``LShape-<cmap>``),
+  as the C++ name uses the flag passed to the constructor.
+- Composite domains return a new mesh (C++: modified in place and
+  remapped with ``set_vrtx_coords``).
 
 API
 ---
@@ -88,4 +153,7 @@ API
    :members:
 
 .. automodule:: meshmanager.generators.structured
+   :members:
+
+.. automodule:: meshmanager.generators.special
    :members:

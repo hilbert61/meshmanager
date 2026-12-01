@@ -6,16 +6,34 @@ coordinate map (:mod:`meshmanager.generators.cmap`). Families available
 in this version:
 
 - ``10c``: quadrilaterals (:func:`quad_mesh`);
-- ``2tc``: triangles with topology ``t`` (:func:`tria_mesh`).
+- ``2tc``: triangles with topology ``t`` (:func:`tria_mesh`);
+- ``30c``: L-shaped cells (:func:`lshape_cells_mesh`);
+- ``5xx``: rotated triangles (:func:`rotated_tria_mesh`);
+- ``60c``: double quadrilateral mesh (:func:`double_quad_mesh`);
+- ``8vo``: non-convex octagons (:func:`nonconvex_octo_mesh`).
 
-The other families of the C++ code (3xx, 5xx, 6xx, 8xx) are added in a
-later step.
+Further generators without a mesh flag: :func:`mquad_mesh`,
+:func:`bilinear_quad_mesh`, :func:`regular_polygon_mesh`,
+:func:`nonconvex_nonrandom_octo_mesh`, :func:`hole_quad_mesh`,
+:func:`two_skewed_quads_mesh`, and the composite domains
+:func:`lshaped_domain_mesh` and :func:`four_quads_domain_mesh`.
 """
 
 from __future__ import annotations
 
 from ..mesh2d import Mesh2D
-from .cmap import MAPS, map_grid
+from .cmap import MAPS, map_grid, map_points
+from .special import (
+    double_quad_mesh,
+    four_quads_domain_mesh,
+    hole_quad_mesh,
+    lshape_cells_mesh,
+    lshaped_domain_mesh,
+    nonconvex_nonrandom_octo_mesh,
+    nonconvex_octo_mesh,
+    rotated_tria_mesh,
+    two_skewed_quads_mesh,
+)
 from .structured import (
     bilinear_quad_mesh,
     mquad_mesh,
@@ -23,8 +41,6 @@ from .structured import (
     regular_polygon_mesh,
     tria_mesh,
 )
-
-_LATER = (3, 5, 6, 8)
 
 
 def builtin_mesh(mesh_flag: int, nx: int, ny: int | None = None,
@@ -52,8 +68,6 @@ def builtin_mesh(mesh_flag: int, nx: int, ny: int | None = None,
     ------
     ValueError
         For an unknown flag.
-    NotImplementedError
-        For a family of the C++ code not yet ported.
     """
     family, sub, cmap = mesh_flag // 100, (mesh_flag // 10) % 10, \
         mesh_flag % 10
@@ -61,9 +75,14 @@ def builtin_mesh(mesh_flag: int, nx: int, ny: int | None = None,
         return quad_mesh(nx, ny, cmap, wx, wy, seed)
     if family == 2:
         return tria_mesh(nx, ny, sub, cmap, wx, wy, seed)
-    if family in _LATER:
-        raise NotImplementedError(f"mesh family {family}xx is not "
-                                  f"available yet")
+    if family == 3 and sub == 0:
+        return lshape_cells_mesh(nx, ny, cmap, wx, wy, seed)
+    if family == 5:
+        return rotated_tria_mesh(nx, ny)
+    if family == 6 and sub == 0:
+        return double_quad_mesh(nx, cmap, wx, wy, seed)
+    if family == 8:
+        return nonconvex_octo_mesh(nx, ny, sub, cmap, wx, wy, seed)
     raise ValueError(f"unknown mesh flag {mesh_flag}")
 
 
@@ -71,9 +90,19 @@ __all__ = [
     "MAPS",
     "bilinear_quad_mesh",
     "builtin_mesh",
+    "double_quad_mesh",
+    "four_quads_domain_mesh",
+    "hole_quad_mesh",
+    "lshape_cells_mesh",
+    "lshaped_domain_mesh",
     "map_grid",
+    "map_points",
     "mquad_mesh",
+    "nonconvex_nonrandom_octo_mesh",
+    "nonconvex_octo_mesh",
     "quad_mesh",
     "regular_polygon_mesh",
+    "rotated_tria_mesh",
     "tria_mesh",
+    "two_skewed_quads_mesh",
 ]

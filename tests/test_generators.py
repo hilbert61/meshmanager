@@ -168,10 +168,7 @@ def test_builtin_mesh():
         "Tria-214-8x4"
     m = builtin_mesh(222, 3, 2, 0.5, 0.5, seed=1)
     assert m.n_region() == 24
-    for flag in (310, 500, 600, 801):
-        with pytest.raises(NotImplementedError):
-            builtin_mesh(flag, 4)
-    for flag in (110, 400, 7):
+    for flag in (110, 310, 400, 610, 7):
         with pytest.raises(ValueError):
             builtin_mesh(flag, 4)
 
