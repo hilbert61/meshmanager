@@ -16,7 +16,8 @@ Further generators without a mesh flag: :func:`mquad_mesh`,
 :func:`bilinear_quad_mesh`, :func:`regular_polygon_mesh`,
 :func:`nonconvex_nonrandom_octo_mesh`, :func:`hole_quad_mesh`,
 :func:`two_skewed_quads_mesh`, and the composite domains
-:func:`lshaped_domain_mesh` and :func:`four_quads_domain_mesh`.
+:func:`lshaped_domain_mesh` and :func:`four_quads_domain_mesh`, and
+the Voronoi meshes :func:`voronoi_mesh`.
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ from .structured import (
     regular_polygon_mesh,
     tria_mesh,
 )
+from .voronoi import centroidal_energy, voronoi_mesh
 
 
 def builtin_mesh(mesh_flag: int, nx: int, ny: int | None = None,
@@ -90,6 +92,7 @@ __all__ = [
     "MAPS",
     "bilinear_quad_mesh",
     "builtin_mesh",
+    "centroidal_energy",
     "double_quad_mesh",
     "four_quads_domain_mesh",
     "hole_quad_mesh",
@@ -105,4 +108,5 @@ __all__ = [
     "rotated_tria_mesh",
     "tria_mesh",
     "two_skewed_quads_mesh",
+    "voronoi_mesh",
 ]

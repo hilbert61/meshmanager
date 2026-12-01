@@ -106,3 +106,37 @@ the base mesh are carried over to each copy. A coordinate map can then
 move the vertices that do not lie on the boundary or on the lines
 along which the copies are glued, which gives distorted meshes of the
 composite domain.
+
+Voronoi meshes
+--------------
+
+Voronoi meshes are the standard example of general polygonal meshes,
+and MeshManager 2.0 builds them as dual meshes of Delaunay
+triangulations. The Python code computes them directly. Given a set of
+seeds in the unit square, the Voronoi cell of a seed is the set of the
+points of the square that are closer to it than to any other seed. The
+diagram is computed with SciPy, which relies on the Qhull library. To
+obtain the cells clipped to the square without any polygon clipping,
+each seed is reflected across the four sides of the square, and the
+diagram is computed for the seeds together with their mirror images. A
+point outside the square is closer to the mirror image of a seed than
+to the seed itself, so the cell of every original seed lies inside the
+square, and its sides along the boundary are the bisectors between the
+seed and its mirror images, which are the sides of the square. The
+vertices computed by Qhull are then snapped to the boundary and merged
+when they coincide up to round-off, which happens, for instance, when
+four seeds lie on a circle, as for seeds placed on a regular grid. In
+that case the cells are exact squares.
+
+The seeds are either drawn at random, with an explicit seed of the
+random generator, or given by the user. Random seeds produce cells of
+very different sizes and, occasionally, very short edges. Lloyd
+iterations make the mesh more regular: each iteration moves every
+seed to the centroid of its cell and recomputes the diagram. The
+energy of the mesh, the sum over the cells of the integral of the
+squared distance from the seed, does not increase along the
+iterations, and the limit is a centroidal Voronoi tessellation, in
+which every seed is the centroid of its own cell. The test suite
+checks that the cells are convex, that they cover the square exactly,
+that every point of a cell is closer to its own seed than to the other
+seeds, and that the energy decreases along the Lloyd iterations.

@@ -3,6 +3,16 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.10] - 2026-12-01
+
+Voronoi meshes.
+
+### Added
+- `voronoi_mesh`: Voronoi meshes of the unit square from random or
+  given seeds (SciPy, seeds reflected across the four sides), with
+  optional Lloyd iterations.
+- `centroidal_energy`.
+
 ## [0.0.9] - 2026-12-01
 
 Mesh generators, second part.
