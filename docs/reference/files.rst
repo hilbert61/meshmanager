@@ -71,8 +71,67 @@ Differences from MeshManager 2.0
 - The mesh name is the file name (C++: ``"Mesh"``).
 - Errors raise ``MeshError`` with the line number (C++: ``assert``).
 
+General format (``.node`` / ``.ele``)
+-------------------------------------
+
+Module ``meshmanager.io.general``. Two files with a common base name.
+
+``.node``::
+
+    nV  2  nattr  nbmrk
+    id  x  y  [nattr attributes]  [marker if nbmrk = 1]
+
+``.ele`` (fixed size, ``nodelem > 0``)::
+
+    nR  nodelem  nbmrk
+    id  v_1 ... v_nodelem  [marker]
+
+``.ele`` (free size, ``nodelem = 0``)::
+
+    nR  0  nbmrk
+    id  n  v_1 ... v_n  [marker]
+
+- Comment lines: first non-blank character in ``# ! % ; $``.
+- Ids consecutive from the offset; offset = first vertex id unless
+  given.
+- An id is required on every line (also without markers).
+- Vertex markers -> ``fV``; region markers -> ``fR``; attributes are
+  ignored. Without markers, flags are ``UNSET``.
+- Region vertices in counterclockwise order; the mesh is built with
+  ``build_mesh2d`` (faces numbered by the builder).
+
+Functions:
+
+- ``read_mesh_general(basename, offset=None, name=None)`` ->
+  ``Mesh2D``. ``basename`` with or without ``.node``/``.ele``;
+  default name: base name without directories.
+- ``write_mesh_general(mesh, basename, offset=1, precision=16,
+  header=None)``. Markers written only if some flag is set; fixed
+  size if all regions have the same number of vertices, free size
+  otherwise; ``precision`` 16 gives an exact round trip.
+
+Errors (``MeshError`` with file name and line number): header with
+wrong number of values or invalid values, ``ndim`` not 2, wrong number
+of values on a line, id not consecutive, non-numeric value, vertex
+index out of range, region with fewer than 3 vertices, extra data
+after the last item, unexpected end of file, invalid mesh (e.g. a
+clockwise region). A missing file raises ``FileNotFoundError``.
+
+Differences from MeshManager 2.0 (``mesh2D_reader_GeneralFormat``):
+
+- Vertex lines without markers are ``id x y`` (C++: ``x y z``).
+- Free-size region lines without markers start with the id (C++: no
+  id).
+- The offset is deduced from the first vertex id (C++: constructor
+  argument).
+- Markers are kept as flags; errors raise ``MeshError`` (C++:
+  ``assert``).
+
 API
 ---
 
 .. automodule:: meshmanager.io.durham
+   :members:
+
+.. automodule:: meshmanager.io.general
    :members:
