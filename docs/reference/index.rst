@@ -11,5 +11,6 @@ This part is the manual for users and developers.
    generators
    dual
    refine
+   output
 
 .. automodule:: meshmanager
