@@ -7,5 +7,6 @@ This part is the manual for users and developers.
    :maxdepth: 1
 
    mesh2d
+   files
 
 .. automodule:: meshmanager

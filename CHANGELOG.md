@@ -3,6 +3,22 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.5] - 2026-12-01
+
+Reader and writer of the Durham `.mesh` format.
+
+### Added
+- Package `meshmanager.io` with module `durham`: `read_mesh_durham`
+  (modes `auto`, `regions`, `faces`, `full`), `parse_mesh_durham`,
+  `write_mesh_durham` (offset, precision, header); `.gz` files.
+- Error messages with file name and line number.
+- Reference meshes `quads-remapped-5x5.mesh` and
+  `quads-remapped-80x80.mesh.gz` in `tests/data`.
+
+### Notes
+- An edge with no cell on its left is rejected; a missing `OFFSET`
+  means 0.
+
 ## [0.0.4] - 2026-12-01
 
 Geometry, with the definitions of MeshManager 2.0.
