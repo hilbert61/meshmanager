@@ -94,3 +94,38 @@ region with an identifier or as a larger region without one.
 Therefore, the Python reader expects the identifier in every line.
 The reference mesh ``mesh1_0``, the coarsest triangulation of the
 first mesh family of the FVCA5 benchmark, is part of the test suite.
+
+The FVCA5 format
+----------------
+
+The meshes of the FVCA5 benchmark on anisotropic diffusion problems,
+published in 2008, are distributed in a format, called ``typ1``, that
+describes meshes made of triangles and quadrangles. A file contains
+five sections: the vertex coordinates, the triangles, the quadrangles,
+the edges of the boundary, and the list of all edges, each with its
+two vertices and the two cells on its sides. The cells are numbered
+with the triangles first and the quadrangles next, and all indices
+start from one.
+
+The first three sections define the mesh, and the reader builds it
+from them with the region-based builder. The two edge sections are
+redundant, and the reader uses them only as a check: the boundary
+edges must be exactly the boundary faces of the built mesh, and every
+face must appear once in the list of all edges, together with its two
+cells. The order of the two vertices of an edge and the order of its
+two cells are not used. In the FVCA5 files the first cell of an
+interior edge lies to the left of the edge directed from the smaller
+to the larger vertex, but the pairs in the list of the boundary edges
+are not always written with the smaller vertex first, so the reader
+treats both lists as sets of unordered pairs.
+
+The writer accepts the meshes whose regions are all triangles or
+quadrangles. It writes the triangles first, sorts the edges by their
+vertex pairs, and places the left cell first on every interior edge.
+With ten digits after the decimal point, the file written from the
+mesh ``mesh1_1`` of the first FVCA5 family coincides with the original
+file line by line, except for the orientation of two boundary pairs.
+By default, the coordinates are written with seventeen significant
+digits, which makes the round trip exact. The test suite also checks
+that ``mesh1_1`` read from its ``typ1`` file and from its General
+format files gives the same mesh.

@@ -127,6 +127,47 @@ Differences from MeshManager 2.0 (``mesh2D_reader_GeneralFormat``):
 - Markers are kept as flags; errors raise ``MeshError`` (C++:
   ``assert``).
 
+FVCA5 ``typ1`` format
+---------------------
+
+Module ``meshmanager.io.typ1``. One file (usually ``*.typ1.txt``)::
+
+     vertices                 nV lines:  x  y
+     triangles                nT lines:  v_1  v_2  v_3
+     quadrangles              nQ lines:  v_1  v_2  v_3  v_4
+     edges of the boundary    nB lines:  v_1  v_2
+     all edges                nF lines:  v_1  v_2  c_1  c_2
+
+- Each title line is followed by a line with the count.
+- Indices start from 1; cells: triangles ``1..nT``, then quadrangles.
+- ``c_2 = 0`` on boundary edges.
+- Mandatory sections: vertices, triangles, quadrangles; the edge
+  sections are optional.
+- Flags are not stored (``UNSET`` after reading).
+
+Functions:
+
+- ``read_mesh_typ1(path, name=None)`` -> ``Mesh2D``; built with
+  ``build_mesh2d`` from triangles + quadrangles; edge sections checked
+  as sets of unordered pairs (boundary edges = boundary faces; all
+  edges = all faces with their two cells, in any order). Default name:
+  file name without ``.typ1.txt``.
+- ``parse_mesh_typ1(path)`` -> ``dict``: one array per section found
+  (values as in the file, 1-based) and ``"<title> lines"`` with the
+  line numbers.
+- ``write_mesh_typ1(mesh, path, float_format="%24.16e")``: only
+  regions with 3 or 4 vertices (``ValueError`` otherwise); triangles
+  written first; edges sorted by vertex pair, smaller vertex first,
+  left cell first on interior edges; ``"%16.10f"`` gives the FVCA5
+  layout.
+
+Errors (``MeshError``, with file name and line number): unknown or
+repeated title, bad count, wrong number of values, invalid value,
+vertex index out of range, missing mandatory section, unexpected end
+of file, invalid mesh (e.g. a clockwise cell), an edge that is not an
+edge (or not a boundary edge) of the mesh or is repeated, cells that do
+not match, wrong number of listed edges.
+
 API
 ---
 
@@ -134,4 +175,7 @@ API
    :members:
 
 .. automodule:: meshmanager.io.general
+   :members:
+
+.. automodule:: meshmanager.io.typ1
    :members:

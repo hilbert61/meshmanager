@@ -3,6 +3,17 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.7] - 2026-12-01
+
+Reader and writer of the FVCA5 `typ1` format.
+
+### Added
+- Module `meshmanager.io.typ1`: `read_mesh_typ1`, `parse_mesh_typ1`,
+  `write_mesh_typ1` (triangles and quadrangles only).
+- The edge sections are checked against the mesh built from the cells.
+- Reference mesh `mesh1_1` in the `typ1` and General formats in
+  `tests/data`.
+
 ## [0.0.6] - 2026-12-01
 
 Reader and writer of the General format (`.node` / `.ele`).
