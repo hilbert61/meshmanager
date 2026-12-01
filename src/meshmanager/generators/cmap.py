@@ -120,3 +120,65 @@ def map_grid(nx: int, ny: int, cmap: int = 0, wx: float = 0.0,
         t1 = j / ny * (1.0 - wy)
         x, y = s, t0 + (t1 - t0) * s
     return np.column_stack((x, y))
+
+
+def map_points(x, y, cmap: int = 0, wx: float = 0.0, wy: float = 0.0,
+               nx: int | None = None, ny: int | None = None,
+               rng: np.random.Generator | None = None):
+    """Apply a coordinate map to arbitrary points.
+
+    This is the point-wise form of the maps (the ``sxy(x, y)`` and
+    ``txy(x, y)`` methods of ``CoordinateMap``), used to remap vertices
+    that do not belong to a uniform grid. The Kershaw map is defined
+    only on grids and is not available here. The random map moves every
+    given point (the caller excludes the points that must stay fixed)
+    by ``wx * U(-dx/2, dx/2)`` and ``wy * U(-dy/2, dy/2)`` with
+    ``dx = 1/nx``, ``dy = 1/ny``.
+
+    Parameters
+    ----------
+    x, y : array_like
+        Coordinates of the points.
+    cmap : int, optional
+        Map number, one of 0, 1, 2, 3, 5, 6, 8.
+    wx, wy : float, optional
+        Map parameters.
+    nx, ny : int, optional
+        Grid size, needed by the random map only.
+    rng : numpy.random.Generator, optional
+        Random generator of the random map.
+
+    Returns
+    -------
+    tuple of numpy.ndarray
+        The mapped coordinates.
+    """
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    if cmap == 0:
+        return x.copy(), y.copy()
+    if cmap == 1:
+        b = np.sin(2.0 * np.pi * x) * np.sin(2.0 * np.pi * y)
+        return x + wx * b, y + wy * b
+    if cmap == 2:
+        if nx is None or ny is None or rng is None:
+            raise ValueError("the random map needs nx, ny and rng")
+        dx, dy = 1.0 / nx, 1.0 / ny
+        return (x + wx * rng.uniform(-dx / 2, dx / 2, x.shape),
+                y + wy * rng.uniform(-dy / 2, dy / 2, y.shape))
+    if cmap == 3:
+        return x + wx * y, wy * x + y
+    if cmap == 5:
+        if wy <= 0.0:
+            raise ValueError("map 5 needs wy > 0")
+        a = np.pi / 2 - np.pi * wx / 180.0
+        return x + np.cos(a) * y * wy, np.sin(a) * y * wy
+    if cmap == 6:
+        if wx <= 0.0 or wy <= 0.0:
+            raise ValueError("map 6 needs wx > 0 and wy > 0")
+        return x ** wx, y ** wy
+    if cmap == 8:
+        t0 = wx + y * (1.0 - wx)
+        t1 = y * (1.0 - wy)
+        return x.copy(), t0 + (t1 - t0) * x
+    raise ValueError(f"coordinate map {cmap} is not available for "
+                     f"points")

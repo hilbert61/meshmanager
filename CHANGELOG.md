@@ -3,6 +3,23 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.9] - 2026-12-01
+
+Mesh generators, second part.
+
+### Added
+- `lshape_cells_mesh` (3xx), `rotated_tria_mesh` (5xx),
+  `double_quad_mesh` (6xx), `nonconvex_octo_mesh` and
+  `nonconvex_nonrandom_octo_mesh` (8xx), `hole_quad_mesh` (with a new
+  fixed-size hole option), `two_skewed_quads_mesh`.
+- Composite domains: `lshaped_domain_mesh`, `four_quads_domain_mesh`.
+- `map_points`: point-wise coordinate maps.
+- `builtin_mesh` now covers the flags 30c, 5xx, 60c and 8vo.
+
+### Fixed (with respect to MeshManager 2.0)
+- `two_skewed_quads_mesh` lists its cells counterclockwise and works
+  for `nx != ny`.
+
 ## [0.0.8] - 2026-12-01
 
 Mesh generators, first part (port of `mesh2D_builtin.hh`).
