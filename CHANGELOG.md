@@ -3,6 +3,20 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.12] - 2026-12-01
+
+Mesh refinement.
+
+### Added
+- `meshmanager.refine`: `split_triangles`, `refine_by_quads`,
+  `refine_by_triangles` and `refine_polygonal`, each returning the
+  parent region of every new region.
+
+### Changed (with respect to MeshManager 2.0)
+- `refine_polygonal` keeps the refinement levels in explicit arrays
+  instead of the user flags, and checks their consistency.
+- Marked regions must be star-shaped with respect to their centroid.
+
 ## [0.0.11] - 2026-12-01
 
 Dual meshes.

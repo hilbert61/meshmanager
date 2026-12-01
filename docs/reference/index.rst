@@ -10,5 +10,6 @@ This part is the manual for users and developers.
    files
    generators
    dual
+   refine
 
 .. automodule:: meshmanager
