@@ -8,3 +8,4 @@ implemented in the package. It grows with the code.
    :maxdepth: 1
 
    mesh2d
+   files
