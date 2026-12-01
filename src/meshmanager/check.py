@@ -1,8 +1,10 @@
 """Consistency checks of the mesh datasets.
 
 The checks recompute every derived relation from the primary data and
-compare it with the stored one. They are used by the test suite and
-can be called by users on any mesh.
+compare it with the stored one, and they verify the conventions and
+the synchronization of the lists described in
+:mod:`meshmanager.mesh2d`. They are used by the test suite and can be
+called by users on any mesh.
 """
 
 from __future__ import annotations
@@ -40,61 +42,78 @@ def check_mesh2d(mesh: Mesh2D) -> list[str]:
     problems: list[str] = []
     nv, nf, nr = mesh.n_vertex(), mesh.n_face(), mesh.n_region()
     fv, fr = mesh.face_vrtx_array, mesh.face_regn_array
-    rv, rf = mesh.regn_vrtx_csr, mesh.regn_face_csr
 
-    if not np.array_equal(rv.ptr, rf.ptr):
-        problems.append("region-vertex and region-face lengths differ")
-        return problems
-    # region-face alignment and face-region convention
+    # face conventions
+    inner = fr[:, 1] != UNSET
+    if np.any(fr[inner, 1] <= fr[inner, 0]):
+        problems.append("an interior face does not have the smaller "
+                        "region on its left")
+    # region lists: faces chained counterclockwise, vertices and
+    # neighbours synchronized with the faces
     seen = np.zeros((nf, 2), dtype=np.int64)
     for r in range(nr):
-        vs, fs = rv.row(r), rf.row(r)
-        n = vs.size
+        fs = mesh.get_regn_face(r)
+        vs = mesh.get_regn_vrtx(r)
+        rr = mesh.get_regn_regn(r)
+        n = fs.size
+        if not (vs.size == n and rr.size == n):
+            problems.append(f"region {r}: lists of different length")
+            continue
         for j in range(n):
-            a, b, f = vs[j], vs[(j + 1) % n], fs[j]
+            f, a, b = fs[j], vs[j], vs[(j + 1) % n]
             if fv[f, 0] == a and fv[f, 1] == b:
                 side = 0
             elif fv[f, 0] == b and fv[f, 1] == a:
                 side = 1
             else:
-                problems.append(f"region {r}: face {f} is not the edge "
-                                f"({a}, {b})")
+                problems.append(f"region {r}: face {f} does not join "
+                                f"vertices {a} and {b}")
                 continue
             if fr[f, side] != r:
                 problems.append(f"face {f}: region on side {side} is "
                                 f"{fr[f, side]}, expected {r}")
+            if rr[j] != fr[f, 1 - side]:
+                problems.append(f"region {r}: neighbour {j} is not across "
+                                f"face {f}")
+            if mesh.ok_regn_face(r, j) != (side == 0):
+                problems.append(f"region {r}: ok_regn_face({j}) is wrong")
             seen[f, side] += 1
-    for f in range(nf):
-        if seen[f, 0] != 1:
-            problems.append(f"face {f}: left region seen {seen[f, 0]} "
-                            "times")
-        expected = 0 if fr[f, 1] == UNSET else 1
-        if seen[f, 1] != expected:
-            problems.append(f"face {f}: right region seen {seen[f, 1]} "
-                            f"times, expected {expected}")
+    if np.any(seen[:, 0] != 1):
+        problems.append("a face does not appear exactly once in its left "
+                        "region")
+    if np.any(seen[:, 1] != inner):
+        problems.append("a face does not appear exactly once in its right "
+                        "region")
     # transposed relations
-    if mesh.vrtx_regn_csr != rv.transpose(nv):
-        problems.append("vertex-region relation is not the transpose of "
-                        "region-vertex")
     fv_csr = CSR(np.arange(0, 2 * nf + 1, 2), fv.ravel())
     if mesh.vrtx_face_csr != fv_csr.transpose(nv):
         problems.append("vertex-face relation is not the transpose of "
                         "face-vertex")
+    if mesh.vrtx_regn_csr != mesh.regn_vrtx_csr.transpose(nv):
+        problems.append("vertex-region relation is not the transpose of "
+                        "region-vertex")
+    for v in range(nv):
+        fs, vv = mesh.get_vrtx_face(v), mesh.get_vrtx_vrtx(v)
+        if np.any(np.diff(fs) <= 0):
+            problems.append(f"vertex {v}: faces not in increasing order")
+        for j, f in enumerate(fs):
+            if {int(v), int(vv[j])} != set(fv[f].tolist()):
+                problems.append(f"vertex {v}: vertex {j} is not the other "
+                                f"end of face {f}")
+            if mesh.ok_vrtx_face(v, j) != (fv[f, 0] == v):
+                problems.append(f"vertex {v}: ok_vrtx_face({j}) is wrong")
     # boundary lists
-    bnd = np.flatnonzero(fr[:, 1] == UNSET)
-    if not np.array_equal(mesh.get_bnd_face(), bnd):
+    bnd = np.flatnonzero(~inner)
+    if not np.array_equal(mesh.bnd_face_list, bnd):
         problems.append("boundary face list is inconsistent")
-    bv = np.unique(fv[bnd].ravel()) if bnd.size else np.zeros(0, int)
-    if not np.array_equal(mesh.get_bnd_vrtx(), bv):
+    if not np.array_equal(mesh.bnd_vrtx_list, np.unique(fv[bnd].ravel())):
         problems.append("boundary vertex list is inconsistent")
-    # boundary faces form closed curves: each boundary vertex belongs to
-    # an even number of boundary faces (two, unless the boundary touches
-    # itself at that vertex)
+    if not np.array_equal(mesh.bnd_regn_list, np.unique(fr[bnd, 0])):
+        problems.append("boundary region list is inconsistent")
     if bnd.size:
-        counts = np.bincount(fv[bnd].ravel(), minlength=nv)[bv]
-        if np.any(counts % 2 != 0):
-            problems.append("the boundary faces do not form closed "
-                            "curves")
+        counts = np.bincount(fv[bnd].ravel(), minlength=nv)
+        if np.any(counts[mesh.bnd_vrtx_list] % 2 != 0):
+            problems.append("the boundary faces do not form closed curves")
     return problems
 
 
