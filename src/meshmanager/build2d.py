@@ -71,6 +71,14 @@ def _check_regions(coords: np.ndarray, regn_vrtx: CSR) -> None:
         raise MeshError(f"vertices not used by any region: {missing}")
 
 
+def _check_face_lengths(coords: np.ndarray, face_vrtx: np.ndarray) -> None:
+    d = coords[face_vrtx[:, 1]] - coords[face_vrtx[:, 0]]
+    zero = np.flatnonzero(np.hypot(d[:, 0], d[:, 1]) == 0.0)
+    if zero.size:
+        raise MeshError(f"face {int(zero[0])} has zero length (its two "
+                        "vertices have the same coordinates)")
+
+
 def _check_face_arrays(face_vrtx, face_regn, nv: int):
     fv = np.array(face_vrtx, dtype=np.int64)
     fr = np.array(face_regn, dtype=np.int64)
@@ -156,6 +164,7 @@ def build_mesh2d(coords, regn_vrtx, fV=None, fR=None,
         raise MeshError(f"the two regions of face {f} run through it in "
                         "the same direction")
     face_regn[f2, 1] = regn_of[second]
+    _check_face_lengths(coords, face_vrtx)
     return Mesh2D(coords, CSR(rv.ptr, face_of_side), face_vrtx, face_regn,
                   fV=fV, fR=fR, name=name)
 
@@ -226,6 +235,7 @@ def build_mesh2d_from_faces(coords, face_vrtx, face_regn, fV=None,
             chain.append(f)
             end = fv[f, 1] if fr[f, 0] == r else fv[f, 0]
         regn_face.append(chain)
+    _check_face_lengths(coords, fv)
     mesh = Mesh2D(coords, CSR.from_lists(regn_face), fv, fr, fV=fV, fF=fF,
                   name=name)
     _check_regions(coords, mesh.regn_vrtx_csr)
@@ -311,6 +321,7 @@ def build_mesh2d_full(coords, regn_vrtx, regn_face, face_vrtx, face_regn,
     if not np.array_equal(seen, expected):
         bad = np.flatnonzero(np.any(seen != expected, axis=1))[:5]
         raise MeshError(f"faces not matched by their regions: {bad.tolist()}")
+    _check_face_lengths(coords, fv)
     return Mesh2D(coords, rf, fv, fr, fV=fV, fF=fF, name=name)
 
 

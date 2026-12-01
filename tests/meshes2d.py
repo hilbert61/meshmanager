@@ -64,3 +64,29 @@ def grid_2x2_full():
         face_vrtx=edges[:, :2],
         face_regn=edges[:, 2:],
     )
+
+
+def regular_polygon(n, radius=1.0, center=(0.0, 0.0)):
+    """A single regular polygon with n vertices."""
+    t = 2.0 * np.pi * np.arange(n) / n
+    coords = np.column_stack((center[0] + radius * np.cos(t),
+                              center[1] + radius * np.sin(t)))
+    return coords, [list(range(n))]
+
+
+def remapped_quads(n, w=0.075):
+    """An n x n mesh of the unit square, smoothly distorted.
+
+    The map is the one of the Mesh-Quads-Remapped family:
+    x = xi + w sin(2 pi xi) sin(2 pi eta), and the same for y.
+    """
+    t = np.linspace(0.0, 1.0, n + 1)
+    xi, eta = np.meshgrid(t, t)
+    bump = w * np.sin(2 * np.pi * xi) * np.sin(2 * np.pi * eta)
+    coords = np.column_stack(((xi + bump).ravel(), (eta + bump).ravel()))
+    regions = []
+    for j in range(n):
+        for i in range(n):
+            v = j * (n + 1) + i
+            regions.append([v, v + 1, v + n + 2, v + n + 1])
+    return coords, regions

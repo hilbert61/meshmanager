@@ -90,3 +90,46 @@ by the test suite and can be applied to any mesh. For a mesh of a
 simply connected domain, the numbers of vertices V, faces F and regions
 R satisfy the Euler relation V - F + R = 1, which provides a further
 global check.
+
+Geometry
+--------
+
+The geometric quantities of a mesh are computed once, when the mesh is
+built, and they follow the definitions of MeshManager 2.0. Each face
+has a length, a midpoint, a unit tangent and a unit normal. The
+tangent points from the first to the second vertex of the face, and
+the normal is the tangent rotated clockwise by a right angle. With the
+face orientation described above, the normal therefore points from the
+left region to the right region, and on the boundary it points out of
+the domain. A region that sees a face in the opposite direction
+obtains its outward normal by changing the sign.
+
+The area and the centroid of a region are computed by splitting the
+region into triangles. Each triangle has one vertex at the average of
+the region vertices and the other two at the endpoints of a face, and
+it carries the sign of its orientation. The area of the region is the
+sum of the signed areas, and the centroid is the area-weighted average
+of the triangle centroids. Since the signed contributions cancel
+wherever the triangles overlap, this construction is exact for every
+simple polygon, including nonconvex regions whose vertex average lies
+outside the region. The result coincides with the shoelace formula,
+which the test suite uses as an independent check, together with the
+closure of each region boundary: the sum over the faces of the length
+times the outward normal vanishes.
+
+Four mesh sizes are available. The size ``h_max`` is the largest
+region diameter, where the diameter is the largest distance between
+two vertices of the region. The size ``h_min`` is the length of the
+shortest face. The sizes ``h_sqr`` and ``h_avg`` are the largest and the
+mean value of the square root of the region area. In addition, each
+region has its diameter and the length of its longest face. A face of
+zero length would make the tangent and the normal undefined, so every
+builder rejects it.
+
+The bounding box of the mesh is the smallest axis-aligned rectangle
+that contains all the vertices. A mesh can be mapped affinely onto a
+new bounding box. Since the coordinates are read-only, this operation
+returns a new mesh with the same topology, the same flags and the same
+name, and leaves the original mesh unchanged. The areas are then scaled
+by the ratio of the two box areas, and the centroids are mapped by the
+same affine transformation.
