@@ -3,6 +3,19 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.13] - 2026-12-01
+
+Plotting and VTK output.
+
+### Added
+- `meshmanager.plot` (optional, needs matplotlib): `plot_mesh` with
+  numbers, offset, bullets, boundary, bounding box and centre/median
+  dual overlays; `plot_cell_data`; `plot_vertex_data`.
+- `meshmanager.vtk`: `write_vtk` (legacy ASCII) and `write_vtu` (XML,
+  ASCII or base64), with cell and point data and optional flags.
+- CI installs matplotlib; `meshio` added to the `dev` extras for the
+  read-back tests.
+
 ## [0.0.12] - 2026-12-01
 
 Mesh refinement.
