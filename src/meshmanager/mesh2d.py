@@ -40,6 +40,13 @@ position:
   ``ok_vrtx_face(iV, j)`` are a face that has ``iV`` as an end point,
   its other end point, and whether it starts at ``iV``.
 
+Geometry
+--------
+The geometric quantities are computed once, when the mesh is built:
+region areas, centroids, vertex averages and diameters; face lengths,
+midpoints, unit tangents and unit normals; the bounding box and the
+mesh sizes. Their definitions are those of MeshManager 2.0.
+
 Meshes are built by the functions of :mod:`meshmanager.build2d`. The
 topology and the geometry are read-only; the external flags and the
 mesh name can be changed.
@@ -52,6 +59,12 @@ from numpy.typing import NDArray
 
 from .constants import UNSET, flag_BOUNDARY, flag_INTERNAL
 from .csr import CSR
+from .geometry import (
+    face_geometry,
+    region_diameters,
+    region_geometry,
+    region_max_face_length,
+)
 
 IntArray = NDArray[np.int64]
 FloatArray = NDArray[np.float64]
@@ -131,6 +144,25 @@ class Mesh2D:
         self._is_bnd_regn = np.zeros(nr, dtype=bool)
         self._is_bnd_regn[self._bnd_regn] = True
         _readonly(self._is_bnd_regn)
+        # geometry
+        (self._face_length, self._face_mid, self._face_tng,
+         self._face_nor) = face_geometry(self._coords, self._face_vrtx)
+        (self._regn_area, self._regn_coords,
+         self._regn_vavg) = region_geometry(self._coords, self._regn_vrtx)
+        self._regn_diam = region_diameters(self._coords, self._regn_vrtx)
+        self._regn_hface = region_max_face_length(regn_face,
+                                                  self._face_length)
+        for a in (self._face_length, self._face_mid, self._face_tng,
+                  self._face_nor, self._regn_area, self._regn_coords,
+                  self._regn_vavg, self._regn_diam, self._regn_hface):
+            _readonly(a)
+        self._bb_min = self._coords.min(axis=0)
+        self._bb_max = self._coords.max(axis=0)
+        sq = np.sqrt(self._regn_area)
+        self._hmax = float(self._regn_diam.max())
+        self._hmin = float(self._face_length.min())
+        self._hsqr = float(sq.max())
+        self._havg = float(sq.mean())
         # external flags (writable)
         self._fV = _flags(fV, nv, "fV")
         self._fF = _flags(fF, nf, "fF")
@@ -337,6 +369,165 @@ class Mesh2D:
             return self._coords[iV]
         return float(self._coords[iV, s])
 
+    def coords_F(self, iF: int, s: int | None = None):
+        """Midpoint of face ``iF``, or its coordinate ``s``."""
+        if s is None:
+            return self._face_mid[iF]
+        return float(self._face_mid[iF, s])
+
+    def coords_R(self, iR: int, s: int | None = None):
+        """Centroid of region ``iR``, or its coordinate ``s``.
+
+        The centroid is the barycentre of the polygon, computed exactly
+        from its area and first moments.
+        """
+        if s is None:
+            return self._regn_coords[iR]
+        return float(self._regn_coords[iR, s])
+
+    def vrtx_avg_R(self, iR: int, s: int | None = None):
+        """Average of the vertex coordinates of region ``iR``.
+
+        This point is not in MeshManager 2.0; it is used by the
+        lowest-order virtual element method of the book.
+        """
+        if s is None:
+            return self._regn_vavg[iR]
+        return float(self._regn_vavg[iR, s])
+
+    # ------------------------------------------------------------------
+    # geometric measures and directions
+    # ------------------------------------------------------------------
+    def get_regn_measure(self, iR: int) -> float:
+        """Area of region ``iR``."""
+        return float(self._regn_area[iR])
+
+    def get_face_measure(self, iF: int) -> float:
+        """Length of face ``iF``."""
+        return float(self._face_length[iF])
+
+    def get_tng(self, iF: int, s: int | None = None):
+        """Unit tangent of face ``iF`` (from vertex 0 to vertex 1).
+
+        With ``s``, return its component ``s`` only.
+        """
+        if s is None:
+            return self._face_tng[iF]
+        return float(self._face_tng[iF, s])
+
+    def get_nor(self, iF: int, s: int | None = None):
+        """Unit normal of face ``iF``, from region 0 to region 1.
+
+        It is the unit tangent rotated clockwise, ``(t_y, -t_x)``; on the
+        boundary it points out of the domain. With ``s``, return its
+        component ``s`` only.
+        """
+        if s is None:
+            return self._face_nor[iF]
+        return float(self._face_nor[iF, s])
+
+    # ------------------------------------------------------------------
+    # bounding box
+    # ------------------------------------------------------------------
+    def eval_bbox(self, retstr: str | None = None):
+        """Bounding box, or one of its bounds.
+
+        Without argument, return ``(xmin, ymin, xmax, ymax)``. With
+        ``retstr`` equal to ``"xmin"``, ``"ymin"``, ``"xmax"`` or
+        ``"ymax"``, return that bound; any other string returns 0, as in
+        MeshManager 2.0.
+        """
+        if retstr is None:
+            return self.bbox()
+        return {"xmin": self.xmin(), "ymin": self.ymin(),
+                "xmax": self.xmax(), "ymax": self.ymax()}.get(retstr, 0.0)
+
+    def min_coords(self, s: int) -> float:
+        """Smallest vertex coordinate in direction ``s``."""
+        return float(self._bb_min[s])
+
+    def max_coords(self, s: int) -> float:
+        """Largest vertex coordinate in direction ``s``."""
+        return float(self._bb_max[s])
+
+    def xmin(self) -> float:
+        """Smallest x coordinate."""
+        return float(self._bb_min[0])
+
+    def ymin(self) -> float:
+        """Smallest y coordinate."""
+        return float(self._bb_min[1])
+
+    def xmax(self) -> float:
+        """Largest x coordinate."""
+        return float(self._bb_max[0])
+
+    def ymax(self) -> float:
+        """Largest y coordinate."""
+        return float(self._bb_max[1])
+
+    def bbox(self) -> tuple[float, float, float, float]:
+        """Bounding box ``(xmin, ymin, xmax, ymax)``."""
+        return (self.xmin(), self.ymin(), self.xmax(), self.ymax())
+
+    def change_bbox(self, new_xmin: float, new_ymin: float,
+                    new_xmax: float, new_ymax: float) -> Mesh2D:
+        """Return a copy of the mesh mapped onto a new bounding box.
+
+        Each coordinate is mapped by the affine function that sends the
+        old bounds onto the new ones. The topology, the flags and the
+        name are copied; every geometric quantity of the new mesh is
+        computed from its new coordinates. The mesh itself is not
+        changed.
+        """
+        if not (new_xmax > new_xmin and new_ymax > new_ymin):
+            raise ValueError("the new bounding box is empty")
+        lo, hi = self._bb_min, self._bb_max
+        new_lo = np.array([new_xmin, new_ymin], dtype=np.float64)
+        new_hi = np.array([new_xmax, new_ymax], dtype=np.float64)
+        x = self._coords
+        coords = ((x - lo) * new_hi + (hi - x) * new_lo) / (hi - lo)
+        return Mesh2D(coords, self._regn_face, self._face_vrtx,
+                      self._face_regn, fV=self._fV.copy(),
+                      fF=self._fF.copy(), fR=self._fR.copy(),
+                      name=self._name)
+
+    # ------------------------------------------------------------------
+    # mesh sizes
+    # ------------------------------------------------------------------
+    def h_max(self) -> float:
+        """Largest region diameter."""
+        return self._hmax
+
+    def h_min(self) -> float:
+        """Smallest face length."""
+        return self._hmin
+
+    def h_sqr(self) -> float:
+        """Largest square root of a region area."""
+        return self._hsqr
+
+    def h_avg(self) -> float:
+        """Mean of the square roots of the region areas."""
+        return self._havg
+
+    def h_regn(self, iR: int) -> float:
+        """Diameter of region ``iR`` (largest vertex-to-vertex distance)."""
+        return float(self._regn_diam[iR])
+
+    def h_regn_face(self, iR: int) -> float:
+        """Length of the longest face of region ``iR``."""
+        return float(self._regn_hface[iR])
+
+    def eval_mesh_size(self, retstr: str = "") -> float:
+        """Mesh size selected by ``retstr``.
+
+        ``"hmin"``, ``"hmax"``, ``"hsqr"`` or ``"havg"``; any other
+        string returns 0, as in MeshManager 2.0.
+        """
+        return {"hmin": self._hmin, "hmax": self._hmax,
+                "hsqr": self._hsqr, "havg": self._havg}.get(retstr, 0.0)
+
     # ------------------------------------------------------------------
     # mesh name and external flags (writable)
     # ------------------------------------------------------------------
@@ -444,6 +635,46 @@ class Mesh2D:
     def bnd_vrtx_list(self) -> IntArray:
         """Sorted list of boundary vertices, read-only."""
         return self._bnd_vrtx
+
+    @property
+    def regn_area_array(self) -> FloatArray:
+        """Region areas, read-only."""
+        return self._regn_area
+
+    @property
+    def regn_coords_array(self) -> FloatArray:
+        """Region centroids, shape (n_region, 2), read-only."""
+        return self._regn_coords
+
+    @property
+    def regn_vavg_array(self) -> FloatArray:
+        """Region vertex averages, shape (n_region, 2), read-only."""
+        return self._regn_vavg
+
+    @property
+    def regn_diam_array(self) -> FloatArray:
+        """Region diameters, read-only."""
+        return self._regn_diam
+
+    @property
+    def face_length_array(self) -> FloatArray:
+        """Face lengths, read-only."""
+        return self._face_length
+
+    @property
+    def face_mid_array(self) -> FloatArray:
+        """Face midpoints, shape (n_face, 2), read-only."""
+        return self._face_mid
+
+    @property
+    def face_tng_array(self) -> FloatArray:
+        """Face unit tangents, shape (n_face, 2), read-only."""
+        return self._face_tng
+
+    @property
+    def face_nor_array(self) -> FloatArray:
+        """Face unit normals, shape (n_face, 2), read-only."""
+        return self._face_nor
 
     @property
     def fV(self) -> IntArray:

@@ -12,9 +12,9 @@ It is the mesh layer of [`vemkit`](https://github.com/hilbert61/vemkit),
 the companion code of the book *The Virtual Element Method*
 by G. Manzini (in preparation).
 
-**Status:** early development (version 0.0.3). The two-dimensional
-mesh data structure and its builders are in place, aligned with
-MeshManager 2.0; geometry, file formats and generators follow. The
+**Status:** early development (version 0.0.4). The two-dimensional
+mesh data structure, its builders and its geometry are in place,
+aligned with MeshManager 2.0; file formats and generators follow. The
 development plan proceeds one step at a time.
 
 ## Installation

@@ -14,7 +14,7 @@ from .constants import UNSET, flag_BOUNDARY, flag_INTERNAL
 from .csr import CSR
 from .mesh2d import Mesh2D
 
-__version__ = "0.0.3"
+__version__ = "0.0.4"
 
 __all__ = [
     "CSR",

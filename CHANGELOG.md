@@ -3,6 +3,22 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.4] - 2026-12-01
+
+Geometry, with the definitions of MeshManager 2.0.
+
+### Added
+- Module `geometry` (face and region geometry, diameters).
+- Face length, midpoint, unit tangent and unit normal `(t_y, -t_x)`:
+  `get_face_measure`, `coords_F`, `get_tng`, `get_nor`.
+- Region area, centroid, vertex average, diameter and longest face:
+  `get_regn_measure`, `coords_R`, `vrtx_avg_R`, `h_regn`,
+  `h_regn_face`; exact for nonconvex regions.
+- Mesh sizes `h_max`, `h_min`, `h_sqr`, `h_avg`, `eval_mesh_size`.
+- Bounding box accessors and `change_bbox`, which returns a new mesh.
+- Read-only array properties for all geometric quantities.
+- Builders reject faces of zero length.
+
 ## [0.0.3] - 2026-12-01
 
 Alignment with MeshManager 2.0 (class `mesh_2Dv` and `mesh2Dv_builder`).

@@ -111,6 +111,40 @@ Accessors of ``Mesh2D``
   ``face_regn_array``, ``regn_face_csr``, ``regn_vrtx_csr``,
   ``vrtx_face_csr``, ``vrtx_regn_csr``.
 
+Geometry
+--------
+
+Computed at construction; all arrays read-only.
+
+- Faces: ``get_face_measure(iF)`` (length), ``coords_F(iF, k=None)``
+  (midpoint), ``get_tng(iF, k=None)`` (unit tangent, from vertex 0 to
+  vertex 1), ``get_nor(iF, k=None)`` (unit normal ``(t_y, -t_x)``,
+  from ``face_regn(iF, 0)`` to ``face_regn(iF, 1)``; outward on the
+  boundary).
+- Outward normal of face ``j`` of region ``iR``: ``get_nor(iF)`` if
+  ``ok_regn_face(iR, j)``, else ``-get_nor(iF)``.
+- Regions: ``get_regn_measure(iR)`` (area), ``coords_R(iR, k=None)``
+  (centroid), ``vrtx_avg_R(iR, k=None)`` (vertex average),
+  ``h_regn(iR)`` (diameter = largest vertex-vertex distance),
+  ``h_regn_face(iR)`` (longest face).
+- Area and centroid: signed sub-triangles (vertex average, face
+  endpoints); exact for any simple polygon, nonconvex included.
+- Mesh sizes: ``h_max()`` (largest diameter), ``h_min()`` (shortest
+  face), ``h_sqr()`` (largest sqrt of area), ``h_avg()`` (mean sqrt of
+  area); ``eval_mesh_size(s)`` with ``s`` in ``"hmax"``, ``"hmin"``,
+  ``"hsqr"``, ``"havg"`` (0.0 otherwise).
+- Bounding box: ``xmin()``, ``ymin()``, ``xmax()``, ``ymax()``,
+  ``min_coords(k)``, ``max_coords(k)``, ``bbox()`` (tuple),
+  ``eval_bbox(s)`` with ``s`` in ``"xmin"``, ..., ``"ymax"``
+  (``bbox()`` if ``None``, 0.0 otherwise).
+- ``change_bbox(xmin, ymin, xmax, ymax)``: new ``Mesh2D`` mapped
+  affinely onto the new box; same topology, flags and name; the
+  original is unchanged. ``ValueError`` on a degenerate box.
+- Whole arrays: ``regn_area_array``, ``regn_coords_array``,
+  ``regn_vavg_array``, ``regn_diam_array``, ``face_length_array``,
+  ``face_mid_array``, ``face_tng_array``, ``face_nor_array``.
+- Builders raise ``MeshError`` on faces of zero length.
+
 Differences from MeshManager 2.0
 --------------------------------
 
@@ -121,6 +155,8 @@ Differences from MeshManager 2.0
   addition.
 - Inconsistent input raises ``MeshError`` instead of failing an
   assertion or looping.
+- ``change_bbox`` returns a new mesh instead of modifying the mesh in
+  place.
 
 Checks
 ------
@@ -139,6 +175,9 @@ API
    :members:
 
 .. automodule:: meshmanager.build2d
+   :members:
+
+.. automodule:: meshmanager.geometry
    :members:
 
 .. automodule:: meshmanager.check
