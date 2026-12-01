@@ -124,6 +124,26 @@ Composite domains
   point-wise maps 0, 1, 2, 3, 5, 6, 8 (no Kershaw); the random map
   needs ``nx``, ``ny``, ``rng``.
 
+Voronoi meshes
+--------------
+
+- ``voronoi_mesh(n_seeds=None, seed=2, lloyd=0, points=None,
+  return_seeds=False)`` -> ``Mesh2D`` or ``(Mesh2D, seeds)``.
+
+  - Random seeds ``U(0,1)^2`` with NumPy generator ``seed``, or given
+    ``points`` (strictly inside the square, distinct).
+  - SciPy ``Voronoi`` of the seeds and of their 4 mirror images across
+    the sides; cell ``k`` belongs to seed ``k``; convex cells,
+    counterclockwise (sorted by angle around the seed).
+  - Vertices within ``1e-10`` of a side are snapped onto it; vertices
+    closer than ``1e-10`` are merged.
+  - ``lloyd = k``: ``k`` iterations "seeds <- cell centroids".
+  - Name ``Voronoi-<n>-L<lloyd>``.
+
+- ``centroidal_energy(mesh, seeds)``: sum over the cells of the
+  integral of ``|x - seed|^2`` (exact); non-increasing under Lloyd
+  iterations.
+
 Differences from MeshManager 2.0
 --------------------------------
 
@@ -140,6 +160,8 @@ Differences from MeshManager 2.0
   only for ``nx = ny``, extra unused vertices for ``nlev > 0``).
 - ``lshape_cells_mesh`` name uses the map number (``LShape-<cmap>``),
   as the C++ name uses the flag passed to the constructor.
+- Voronoi meshes are computed directly with SciPy (MeshManager 2.0:
+  dual of a Delaunay triangulation, see ``mesh2D_dualize.hh``).
 - Composite domains return a new mesh (C++: modified in place and
   remapped with ``set_vrtx_coords``).
 
@@ -156,4 +178,7 @@ API
    :members:
 
 .. automodule:: meshmanager.generators.special
+   :members:
+
+.. automodule:: meshmanager.generators.voronoi
    :members:
