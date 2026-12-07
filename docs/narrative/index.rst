@@ -12,4 +12,5 @@ implemented in the package. It grows with the code.
    generators
    dual
    refine
+   quality
    output
