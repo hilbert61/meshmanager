@@ -3,6 +3,19 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.15] - 2026-12-07
+
+Distorted mesh families (Step 2g), used in Section 7.1 of the book.
+
+### Added
+- `meshmanager.generators.small_edge_mesh`: squares with one extra
+  vertex on every grid edge at fraction `eps` of its length (all
+  edges, or only horizontal or only vertical ones); short edges of
+  length `eps*h` with cells of unchanged shape.
+- `meshmanager.generators.collapsing_quad_mesh`: trapezoids whose
+  short parallel side has length `t*h`, collapsing towards triangles
+  as `t -> 0`; `t = 1` gives the uniform square mesh.
+
 ## [0.0.14] - 2026-12-07
 
 Mesh quality indicator.
