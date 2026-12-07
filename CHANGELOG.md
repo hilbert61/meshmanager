@@ -3,6 +3,22 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.14] - 2026-12-07
+
+Mesh quality indicator.
+
+### Added
+- `meshmanager.quality`: `mesh_quality` returns a `MeshQuality`
+  record with the scores `rho1` (kernel area ratio), `rho2` (size),
+  `rho3` (number of edges), `rho4` (edge ratio on straight sides) and
+  the element indicator `rho` of every region, together with the
+  mesh mean, the minimum and the index of the worst region. The
+  indicator is that of Sorgente, Biasotti, Manzini and Spagnuolo,
+  equation (30) of the CGF 2023 survey.
+- `polygon_quality`, `kernel_polygon` and `straight_sides` for single
+  polygons; one relative tolerance (default 1e-10) controls both the
+  kernel clipping and the collinearity test.
+
 ## [0.0.13] - 2026-12-01
 
 Plotting and VTK output.
