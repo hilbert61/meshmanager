@@ -140,3 +140,44 @@ which every seed is the centroid of its own cell. The test suite
 checks that the cells are convex, that they cover the square exactly,
 that every point of a cell is closer to its own seed than to the other
 seeds, and that the energy decreases along the Lloyd iterations.
+
+Two further families are not ports of MeshManager 2.0. They were
+added to study how a polygonal discretization reacts when the cells
+degenerate, and each depends on one distortion parameter that can be
+driven towards a limit while the number of cells stays fixed. In the
+first family, built by ``small_edge_mesh``, every edge of a uniform
+grid of the unit square receives one extra vertex at a fraction
+:math:`\varepsilon` of its length from one of its ends. The vertex is
+shared by the two cells on either side of the edge, so the mesh is
+conforming, and every cell is a square seen as an octagon with four
+short edges of length :math:`\varepsilon h` and four long ones of
+length :math:`(1-\varepsilon)h`. As :math:`\varepsilon` tends to zero
+the shape of the cells does not change, while the ratio of their
+shortest edge to their diameter tends to zero. This is the situation
+of meshes with small edges studied by Brenner and Sung. A variant
+places the extra vertices only on the horizontal or only on the
+vertical edges, which gives hexagons with two short edges.
+
+In the second family, built by ``collapsing_quad_mesh``, the vertices
+of the grid on every second horizontal line are shifted sideways, in
+alternate directions, by :math:`(1-t)h/2`, while the vertices on the
+boundary of the square stay fixed. In each row, one cell in two
+becomes a trapezoid whose parallel sides have lengths :math:`h` and
+:math:`th`, and its neighbours widen to trapezoids with sides
+:math:`h` and :math:`(2-t)h`. The parameter value :math:`t = 1`
+gives the uniform square mesh, and as :math:`t` tends to zero the
+narrow cells collapse towards triangles. These cells remain convex,
+and their edges on each straight side are not subdivided, so the
+kernel score and the edge-ratio score of the quality indicator stay
+equal to one. Only the size score decreases, in proportion to
+:math:`t`. Meshes with elongated cells, the third kind of distortion
+considered in the companion book, need no new generator, because
+``quad_mesh`` with different numbers of cells along the two axes
+produces rectangles of any aspect ratio.
+
+The tests check that both families pass the consistency check, cover
+the square exactly and have the expected numbers of vertices and
+cells. They also compare the edge lengths with their closed-form
+values, check that ``collapsing_quad_mesh`` with :math:`t = 1`
+reproduces the uniform mesh, and compare the scores of
+``meshmanager.quality`` with the values predicted above.

@@ -144,6 +144,45 @@ Voronoi meshes
   integral of ``|x - seed|^2`` (exact); non-increasing under Lloyd
   iterations.
 
+Distorted families
+------------------
+
+Module ``meshmanager.generators.distortion``; not in MeshManager 2.0.
+One distortion parameter per family; both meshes are conforming.
+
+- ``small_edge_mesh(nx, eps, ny=None, direction="both")``:
+
+  - one extra vertex on every grid edge, at fraction ``eps`` from its
+    lower (vertical edges) or left (horizontal edges) end, shared by
+    the two neighbouring cells;
+  - ``direction``: ``"both"`` (octagons), ``"x"`` (horizontal edges
+    only) or ``"y"`` (vertical edges only) (hexagons);
+  - ``0 < eps < 1/2``; ``nx*ny`` cells; vertices
+    ``(nx+1)(ny+1) + nx(ny+1) + (nx+1)ny`` for ``"both"``;
+  - extra vertices numbered after the grid: horizontal-edge vertices
+    row by row, then vertical-edge vertices row by row;
+  - square cells (``nx = ny``): ``rho1 = 1``,
+    ``rho2 = eps/sqrt(2)``, ``rho3 = 3/8``, ``rho4 = eps/(1-eps)``;
+  - name ``SmallEdge-<nx>x<ny>-eps<eps>`` (suffix ``-x`` or ``-y``).
+
+- ``collapsing_quad_mesh(nx, t, ny=None)``:
+
+  - vertices on the odd horizontal lines shifted along x by
+    ``+delta`` (odd ``i``) or ``-delta`` (even ``i``),
+    ``delta = (1-t)h/2``, ``h = 1/nx``; boundary vertices fixed;
+  - narrow cells (odd ``i``): parallel sides ``h`` and ``t*h``; wide
+    cells (even ``i``): ``h`` and ``(2-t)*h``; boundary cells:
+    ``h*(3-t)/2`` (first) and ``h*(1+t)/2`` (last);
+  - short side at the top in even rows, at the bottom in odd rows;
+  - ``nx``, ``ny`` even; ``0 < t <= 1``; ``t = 1`` gives
+    ``quad_mesh(nx, ny)`` (same numbering);
+  - narrow cells: ``rho1 = rho4 = 1``, ``rho2`` proportional to ``t``
+    as ``t -> 0``;
+  - name ``Collapsing-<nx>x<ny>-t<t>``.
+
+- Elongated cells need no new generator: ``quad_mesh(nx, ny)`` has
+  cells of aspect ratio ``ny/nx``.
+
 Differences from MeshManager 2.0
 --------------------------------
 
@@ -181,4 +220,7 @@ API
    :members:
 
 .. automodule:: meshmanager.generators.voronoi
+   :members:
+
+.. automodule:: meshmanager.generators.distortion
    :members:
