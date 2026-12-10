@@ -3,6 +3,24 @@
 All notable changes to `meshmanager` are recorded here. Versions follow
 semantic versioning.
 
+## [0.0.16] - 2026-12-10
+
+Layered meshes (Step 17a), used in Section 23.7 of the book.
+
+### Added
+- `meshmanager.generators.layer_interfaces`: the interfaces
+  `0 = y_0 < y_1 < ... < y_L = 1` of `L` horizontal layers, equally
+  spaced or given.
+- `meshmanager.generators.layered_quad_mesh`: quadrilateral grid whose
+  interfaces are grid lines; random node displacement up to a fraction
+  `perturb < 1/2` of the local grid size, with interface and side
+  nodes moving only along their line; region flag = layer index.
+- `meshmanager.generators.layered_voronoi_mesh`: an independent
+  Voronoi mesh of each layer (mirror construction on the strip,
+  optional Lloyd iterations per layer), glued along the interfaces by
+  inserting into each cell the interface vertices of the other layer
+  (hanging nodes on straight sides); region flag = layer index.
+
 ## [0.0.15] - 2026-12-07
 
 Distorted mesh families (Step 2g), used in Section 7.1 of the book.

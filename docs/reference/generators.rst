@@ -183,6 +183,53 @@ One distortion parameter per family; both meshes are conforming.
 - Elongated cells need no new generator: ``quad_mesh(nx, ny)`` has
   cells of aspect ratio ``ny/nx``.
 
+Layered meshes
+--------------
+
+Module ``meshmanager.generators.layered``; not in MeshManager 2.0.
+Horizontal layers ``y_j <= y <= y_{j+1}``; every cell lies in one
+layer; region flag ``fR`` = layer index ``j`` (from 0, bottom first).
+
+- ``layer_interfaces(layers, interfaces=None)`` -> array
+  ``[0, y_1, ..., y_{L-1}, 1]``; equally spaced by default; given
+  interfaces strictly increasing in ``(0, 1)``, ``layers - 1`` values.
+
+- ``layered_quad_mesh(nx, layers=4, ny_per_layer=None, perturb=0.,
+  seed=2, interfaces=None)``:
+
+  - grid with ``nx`` columns and ``ny_per_layer`` rows per layer
+    (default ``max(1, nx // layers)``); interfaces are grid lines;
+  - ``0 <= perturb < 1/2``: random displacement ``U(-1, 1)`` times
+    ``perturb`` times the local size (``1/nx`` along x, the smaller
+    adjacent row height along y); interior nodes move in x and y,
+    side nodes (``x = 0, 1``) only in y, nodes on an interface or on
+    ``y = 0, 1`` only in x; corners and interface ends fixed;
+  - same numbering as ``quad_mesh``; ``perturb = 0`` with equally
+    spaced interfaces gives ``quad_mesh(nx, ny)``;
+  - name ``LayeredQuad-<nx>x<ny>-L<layers>-p<perturb>``.
+
+- ``layered_voronoi_mesh(n_per_layer, layers=4, seed=2, lloyd=0,
+  interfaces=None)``:
+
+  - in each layer ``n_per_layer`` seeds ``U(0,1) x U(y_j, y_{j+1})``,
+    one NumPy generator for all layers, bottom layer first;
+  - SciPy ``Voronoi`` of the seeds and of their 4 mirror images
+    across the sides of the strip; vertices within ``1e-10`` of a
+    side snapped onto it; ``lloyd`` iterations per layer;
+  - coincident vertices (``1e-10``) merged across layers;
+  - every cell edge on an interface receives, in order, the interface
+    vertices of the other layer strictly inside it (hanging nodes,
+    straight angles); the glued mesh is conforming;
+  - cell ``k`` of layer ``j`` has index ``j*n_per_layer + k``; cells
+    convex up to straight angles;
+  - name ``LayeredVoronoi-<layers>x<n_per_layer>-L<lloyd>``.
+
+- Tests (``tests/test_layered.py``): consistency check, Euler
+  characteristic, total and per-layer area, cells inside their layer,
+  each interface covered by faces shared by the two adjacent layers
+  with total length 1, convexity, straight angles only on interfaces,
+  reproducibility, non-uniform interfaces, argument errors.
+
 Differences from MeshManager 2.0
 --------------------------------
 
