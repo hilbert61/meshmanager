@@ -181,3 +181,42 @@ cells. They also compare the edge lengths with their closed-form
 values, check that ``collapsing_quad_mesh`` with :math:`t = 1`
 reproduces the uniform mesh, and compare the scores of
 ``meshmanager.quality`` with the values predicted above.
+
+Layered media need meshes whose cells follow the interfaces between
+the layers, because the coefficients of the problem jump across them.
+The module ``meshmanager.generators.layered`` builds two such families
+on the unit square divided into horizontal layers. In both, every cell
+lies in one layer, and its region flag records the index of that
+layer, so that a solver can assign the coefficient of each cell
+without geometric tests. The first family, ``layered_quad_mesh``, is a
+grid of quadrilaterals in which the interfaces are grid lines. Its
+interior nodes can be displaced at random by a fraction of the local
+grid size. A node on an interface, or on the bottom or top side, moves
+only along its horizontal line, and a node on a vertical side moves
+only along that side, so that the interfaces stay straight and no cell
+leaves its layer.
+
+The second family, ``layered_voronoi_mesh``, is closer to the grids of
+reservoir models, in which the cells of neighbouring layers are built
+independently. Each layer receives its own random seeds, and its
+Voronoi diagram is clipped to the strip of the layer by the mirror
+construction of ``voronoi_mesh``, now applied to the four sides of the
+strip. Lloyd iterations, if requested, act inside each layer. The two
+meshes that meet at an interface then have different vertices on it.
+To make the glued mesh conforming, every cell edge that lies on an
+interface receives, in their order along the edge, the interface
+vertices of the other layer that fall strictly inside it. These
+vertices are hanging nodes: the cell keeps its convex shape, and its
+straight side is split into several collinear edges. This is the
+configuration of a corner-point grid along a fault, and the virtual
+element method treats such a cell as a polygon with more vertices.
+
+The tests check that both families pass the consistency check, satisfy
+the Euler relation and cover the square, that every cell lies inside
+the band of its layer and that each layer has the area of its band.
+They also check that every interface is covered exactly by edges shared
+by one cell of each adjacent layer, with total length one, that the
+straight angles of the Voronoi cells occur only on the interfaces, and
+that the unperturbed quadrilateral family coincides with the uniform
+grid.
+

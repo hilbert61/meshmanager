@@ -17,8 +17,10 @@ Further generators without a mesh flag: :func:`mquad_mesh`,
 :func:`nonconvex_nonrandom_octo_mesh`, :func:`hole_quad_mesh`,
 :func:`two_skewed_quads_mesh`, and the composite domains
 :func:`lshaped_domain_mesh` and :func:`four_quads_domain_mesh`, and
-the Voronoi meshes :func:`voronoi_mesh`, and the distorted
-families :func:`small_edge_mesh` and :func:`collapsing_quad_mesh`.
+the Voronoi meshes :func:`voronoi_mesh`, the distorted
+families :func:`small_edge_mesh` and :func:`collapsing_quad_mesh`, and
+the layered meshes :func:`layered_quad_mesh` and
+:func:`layered_voronoi_mesh`.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from __future__ import annotations
 from ..mesh2d import Mesh2D
 from .cmap import MAPS, map_grid, map_points
 from .distortion import collapsing_quad_mesh, small_edge_mesh
+from .layered import layer_interfaces, layered_quad_mesh, layered_voronoi_mesh
 from .special import (
     double_quad_mesh,
     four_quads_domain_mesh,
@@ -99,6 +102,9 @@ __all__ = [
     "double_quad_mesh",
     "four_quads_domain_mesh",
     "hole_quad_mesh",
+    "layer_interfaces",
+    "layered_quad_mesh",
+    "layered_voronoi_mesh",
     "lshape_cells_mesh",
     "lshaped_domain_mesh",
     "map_grid",
